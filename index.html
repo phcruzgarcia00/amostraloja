@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Amostra Loja | Moda Feminina</title>
+    <!-- Fontes -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- VARIÁVEIS E RESET --- */
+        :root {
+            --primary: #B07D62;
+            --secondary: #F2E8E4;
+            --dark: #2C2C2C;
+            --light: #FFFFFF;
+            --text-gray: #666666;
+            --whatsapp: #25D366;
+            --shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #FAFAFA;
+            color: var(--dark);
+            overflow-x: hidden;
+            padding-top: 70px; /* Espaço para o header fixo */
+        }
+
+        h1, h2, h3, h4 { font-family: 'Cormorant Garamond', serif; font-weight: 600; }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+        img { max-width: 100%; display: block; }
+
+        /* --- HEADER MOBILE FIRST --- */
+        header {
+            background: rgba(255, 255, 255, 0.98);
+            padding: 1rem 5%;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+
+        .logo { font-size: 1.5rem; font-weight: 700; color: var(--primary); text-transform: uppercase; }
+
+        .nav-links {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            width: 100%;
+            background: white;
+            flex-direction: column;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 10px 10px rgba(0,0,0,0.05);
+            transform: translateY(-150%);
+            transition: transform 0.3s ease-in-out;
+            z-index: 999;
+            display: flex;
+        }
+
+        .nav-links.active { transform: translateY(0); }
+        .nav-links li { margin: 1.5rem 0; }
+        .nav-links a { font-size: 1.2rem; font-weight: 500; color: var(--dark); }
+
+        .header-icons { display: flex; gap: 1.5rem; font-size: 1.4rem; align-items: center; }
+        .menu-toggle { display: block; cursor: pointer; color: var(--dark); }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            height: 70vh;
+            background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://images.unsplash.com/photo-1496747611176-843222e1e57c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--light);
+            padding: 0 20px;
+        }
+
+        .hero h1 { font-size: 2.5rem; margin-bottom: 1rem; line-height: 1.2; }
+        .hero p { font-size: 1rem; margin-bottom: 1.5rem; font-weight: 300; }
+
+        .btn {
+            padding: 12px 30px;
+            background-color: var(--primary);
+            color: var(--light);
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 1px;
+            border: 1px solid var(--primary);
+            display: inline-block;
+        }
+
+        /* --- FILTROS (SCROLL HORIZONTAL NO MOBILE) --- */
+        .products-section { padding: 3rem 5%; }
+        .section-header { text-align: center; margin-bottom: 2rem; }
+        .section-header h2 { font-size: 2.2rem; color: var(--primary); }
+
+        .filters-container {
+            overflow-x: auto;
+            white-space: nowrap;
+            padding-bottom: 10px;
+            margin-bottom: 2rem;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .filters {
+            display: inline-flex;
+            gap: 10px;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 25px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* --- GRID DE PRODUTOS --- */
+        .products-grid {
+            display: grid;
+            grid-template-columns: 1fr; /* 1 coluna no mobile */
+            gap: 2rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+        }
+
+        .product-img-container {
+            position: relative;
+            height: 350px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .product-img-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .click-hint {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255,255,255,0.9);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            color: var(--primary);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .product-info { padding: 1.2rem; }
+        .product-cat { font-size: 0.7rem; color: var(--text-gray); text-transform: uppercase; letter-spacing: 1px; }
+        .product-title { font-size: 1.2rem; margin: 5px 0; font-family: 'Cormorant Garamond', serif; }
+        .product-price { color: var(--primary); font-weight: 700; font-size: 1.2rem; display: block; margin-bottom: 15px; }
+
+        /* SELETOR DE TAMANHO OTIMIZADO PARA TOQUE */
+        .size-selector { margin-bottom: 15px; }
+        .size-label { font-size: 0.8rem; color: var(--text-gray); margin-bottom: 8px; display: block; font-weight: 600; }
+        
+        .size-options { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .size-btn {
+            width: 45px;
+            height: 45px;
+            border: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 8px;
+            background: white;
+            color: var(--dark);
+            transition: 0.2s;
+        }
+
+        .size-btn.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        /* BOTÃO WHATSAPP GRANDE */
+        .btn-whatsapp-product {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 16px;
+            background-color: var(--whatsapp);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(37, 211, 102, 0.3);
+        }
+
+        .btn-whatsapp-product:active { transform: scale(0.98); }
+
+        .size-warning {
+            font-size: 0.8rem;
+            color: #e74c3c;
+            text-align: center;
+            margin-top: 10px;
+            display: none;
+            font-weight: 600;
+            background: #ffe6e6;
+            padding: 8px;
+            border-radius: 5px;
+        }
+
+        /* --- BENEFÍCIOS --- */
+        .benefits {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            padding: 3rem 5%;
+            background-color: var(--secondary);
+        }
+        .benefit-item { text-align: center; padding: 1.5rem; background: white; border-radius: 10px; }
+        .benefit-item i { font-size: 2rem; color: var(--primary); margin-bottom: 1rem; }
+
+        /* --- FOOTER --- */
+        footer { background: var(--dark); color: #ccc; padding: 3rem 5% 1rem; }
+        .footer-grid { display: grid; grid-template-columns: 1fr; gap: 2rem; margin-bottom: 2rem; }
+        .footer-col h4 { color: white; margin-bottom: 1rem; }
+        .social-links a { display: inline-block; width: 40px; height: 40px; background: rgba(255,255,255,0.1); text-align: center; line-height: 40px; border-radius: 50%; margin-right: 10px; }
+        .copyright { text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1.5rem; font-size: 0.8rem; }
+
+        /* --- BOTÃO FLUTUANTE --- */
+        .float-wa {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--whatsapp);
+            color: white;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+            z-index: 999;
+        }
+
+        /* --- TABLET (768px a 1024px) --- */
+        @media (min-width: 768px) {
+            .products-grid { grid-template-columns: repeat(2, 1fr); gap: 2.5rem; }
+            .hero h1 { font-size: 3.5rem; }
+            .benefits { grid-template-columns: repeat(2, 1fr); }
+            .footer-grid { grid-template-columns: repeat(2, 1fr); }
+            .nav-links {
+                position: static;
+                transform: none;
+                width: auto;
+                flex-direction: row;
+                background: transparent;
+                box-shadow: none;
+                padding: 0;
+                display: flex;
+            }
+            .nav-links li { margin: 0 0 0 2rem; }
+            .nav-links a { font-size: 0.9rem; }
+            .menu-toggle { display: none; }
+            header { padding: 1.2rem 5%; }
+        }
+
+        /* --- DESKTOP (Acima de 1024px) --- */
+        @media (min-width: 1024px) {
+            .products-grid { grid-template-columns: repeat(3, 1fr); }
+            .benefits { grid-template-columns: repeat(4, 1fr); }
+            .footer-grid { grid-template-columns: repeat(4, 1fr); }
+            .hero { height: 90vh; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="logo">Amostra Loja</div>
+        <nav>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#home" onclick="toggleMenu()">Início</a></li>
+                <li><a href="#shop" onclick="toggleMenu()">Coleção</a></li>
+                <li><a href="#benefits" onclick="toggleMenu()">Diferenciais</a></li>
+                <li><a href="#contact" onclick="toggleMenu()">Contato</a></li>
+            </ul>
+        </nav>
+        <div class="header-icons">
+            <div class="menu-toggle" onclick="toggleMenu()">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <h1>Amostra Loja</h1>
+            <p>Moda feminina com elegância e sofisticação.</p>
+            <a href="#shop" class="btn">Ver Coleção</a>
+        </div>
+    </section>
+
+    <!-- Benefícios -->
+    <section class="benefits" id="benefits">
+        <div class="benefit-item">
+            <i class="fas fa-shipping-fast"></i>
+            <h4>Entrega Rápida</h4>
+            <p>Para todo o Brasil.</p>
+        </div>
+        <div class="benefit-item">
+            <i class="fas fa-lock"></i>
+            <h4>Compra Segura</h4>
+            <p>Pagamento via PIX.</p>
+        </div>
+        <div class="benefit-item">
+            <i class="fas fa-undo"></i>
+            <h4>Troca Fácil</h4>
+            <p>Até 7 dias.</p>
+        </div>
+        <div class="benefit-item">
+            <i class="fab fa-whatsapp"></i>
+            <h4>Atendimento</h4>
+            <p>Direto no WhatsApp.</p>
+        </div>
+    </section>
+
+    <!-- Produtos -->
+    <section class="products-section" id="shop">
+        <div class="section-header">
+            <h2>Nossa Coleção</h2>
+            <p>Selecione o tamanho antes de clicar na foto</p>
+        </div>
+
+        <!-- Filtros com Scroll Horizontal no Mobile -->
+        <div class="filters-container">
+            <div class="filters">
+                <button class="filter-btn active" onclick="filterProducts('todos')">Todos</button>
+                <button class="filter-btn" onclick="filterProducts('vestidos')">Vestidos</button>
+                <button class="filter-btn" onclick="filterProducts('blusas')">Blusas</button>
+                <button class="filter-btn" onclick="filterProducts('calcas')">Calças</button>
+                <button class="filter-btn" onclick="filterProducts('acessorios')">Acessórios</button>
+            </div>
+        </div>
+
+        <div class="products-grid" id="productsGrid">
+            <!-- Produtos gerados via JS -->
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <div class="logo" style="color: white; margin-bottom: 1rem;">Amostra Loja</div>
+                <p>Moda feminina com alma e sofisticação.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Links Rápidos</h4>
+                <ul>
+                    <li><a href="#home">Início</a></li>
+                    <li><a href="#shop">Loja</a></li>
+                    <li><a href="#">Política de Troca</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Siga-nos</h4>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Contato</h4>
+                <ul>
+                    <li><i class="fab fa-whatsapp"></i> (17) 98185-9890</li>
+                    <li><i class="far fa-envelope"></i> contato@amostraloja.com.br</li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright">
+            &copy; 2024 Amostra Loja. Todos os direitos reservados.
+        </div>
+    </footer>
+
+    <!-- Botão Flutuante -->
+    <a href="https://wa.me/5517981859890" class="float-wa" target="_blank">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <!-- SCRIPTS -->
+    <script>
+        // --- CONFIGURAÇÃO ---
+        const PHONE_NUMBER = "5517981859890"; // SEU NÚMERO ATUALIZADO
+
+        // --- DADOS DOS PRODUTOS ---
+        const products = [
+            { id: 1, title: "Vestido Midi Floral", category: "vestidos", price: "R$ 189,90", img: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80", sizes: ["P", "M", "G", "GG"] },
+            { id: 2, title: "Blusa de Seda Off-White", category: "blusas", price: "R$ 129,90", img: "https://images.unsplash.com/photo-1564257631407-4deb1f99d992?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80", sizes: ["P", "M", "G"] },
+            { id: 3, title: "Calça Alfaiataria Terra", category: "calcas", price: "R$ 159,90", img: "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80", sizes: ["36", "38", "40", "42"] },
+            { id: 4, title: "Vestido Longo Festa", category: "vestidos", price: "R$ 299,90", img: "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80", sizes: ["P", "M", "G", "GG"] },
+            { id: 5, title: "Blusa Tricot Rosé", category: "blusas", price: "R$ 99,90", img: "https://images.unsplash.com/photo-1551163943-3f6a29e39bb7?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80", sizes: ["Único"] },
+            { id: 6, title: "Jeans Mom Fit", category: "calcas", price: "R$ 149,90", img: "https://images.unsplash.com/photo-1584370848010-d7cc637703ef?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80", sizes: ["36", "38", "40", "42"] },
+            { id: 7, title: "Colar Dourado", category: "acessorios", price: "R$ 59,90", img: "https://images.unsplash.com/photo-1599643478518-17488fbbcd75?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80", sizes: ["Único"] },
+            { id: 8, title: "Bolsa de Couro", category: "acessorios", price: "R$ 219,90", img: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80", sizes: ["Único"] }
+        ];
+
+        let selectedSizes = {};
+
+        // --- RENDERIZAR PRODUTOS ---
+        const grid = document.getElementById('productsGrid');
+
+        function renderProducts(filter = 'todos') {
+            grid.innerHTML = '';
+            
+            const filteredProducts = filter === 'todos' 
+                ? products 
+                : products.filter(p => p.category === filter);
+
+            filteredProducts.forEach((product) => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                
+                // Gera os botões de tamanho
+                let sizeButtonsHTML = '';
+                product.sizes.forEach(size => {
+                    sizeButtonsHTML += `
+                        <div class="size-btn" 
+                             onclick="selectSize(${product.id}, '${size}', this)"
+                             id="size-${product.id}-${size}">
+                            ${size}
+                        </div>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="product-img-container" onclick="buyProduct(${product.id})">
+                        <img src="${product.img}" alt="${product.title}" loading="lazy">
+                        <div class="click-hint">
+                            <i class="fab fa-whatsapp"></i> Toque para comprar
+                        </div>
+                    </div>
+                    <div class="product-info">
+                        <span class="product-cat">${product.category}</span>
+                        <h3 class="product-title">${product.title}</h3>
+                        <span class="product-price">${product.price}</span>
+                        
+                        <div class="size-selector">
+                            <span class="size-label">
+                                <i class="fas fa-ruler-horizontal"></i> Escolha o Tamanho:
+                            </span>
+                            <div class="size-options">
+                                ${sizeButtonsHTML}
+                            </div>
+                            <p class="size-warning" id="warning-${product.id}">
+                                <i class="fas fa-exclamation-circle"></i> Selecione um tamanho!
+                            </p>
+                        </div>
+                        
+                        <button class="btn-whatsapp-product" onclick="buyProduct(${product.id})">
+                            <i class="fab fa-whatsapp"></i> Comprar Agora
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // --- SELECIONAR TAMANHO ---
+        function selectSize(productId, size, element) {
+            const product = products.find(p => p.id === productId);
+            product.sizes.forEach(s => {
+                const btn = document.getElementById(`size-${productId}-${s}`);
+                if (btn) btn.classList.remove('selected');
+            });
+            
+            element.classList.add('selected');
+            selectedSizes[productId] = size;
+            
+            const warning = document.getElementById(`warning-${productId}`);
+            if (warning) warning.style.display = 'none';
+        }
+
+        // --- COMPRAR PRODUTO ---
+        function buyProduct(productId) {
+            const product = products.find(p => p.id === productId);
+            const selectedSize = selectedSizes[productId];
+            
+            if (!selectedSize) {
+                const warning = document.getElementById(`warning-${productId}`);
+                if (warning) {
+                    warning.style.display = 'block';
+                    warning.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    if (navigator.vibrate) navigator.vibrate(200);
+                }
+                return;
+            }
+            
+            const message = `*Olá! Quero comprar:* 💕%0A%0A👗 *Produto:* ${product.title}%0A💰 *Valor:* ${product.price}%0A📏 *Tamanho:* ${selectedSize}%0A%0AComo faço o pagamento?`;
+            
+            window.open(`https://wa.me/${PHONE_NUMBER}?text=${message}`, '_blank');
+        }
+
+        // --- FILTROS ---
+        function filterProducts(category) {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderProducts(category);
+        }
+
+        // --- MENU MOBILE ---
+        function toggleMenu() {
+            document.getElementById('navLinks').classList.toggle('active');
+        }
+
+        // Inicializa
+        renderProducts();
+    </script>
+</body>
+</html>
